@@ -1,0 +1,23 @@
+name: Restore application icons
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/restore-icons.yml
+
+permissions:
+  contents: write
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore binary icons
+        run: |
+          node -e 'const fs=require("fs"),path=require("path");const data=JSON.parse(fs.readFileSync(".github/migration-icons.json","utf8"));for(const [p,b] of Object.entries(data)){fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,Buffer.from(b,"base64"));}'
+          git add build/icon.png public/trayTemplate.png
+          git rm .github/migration-icons.json .github/workflows/restore-icons.yml
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Restore application icons"
+          git push
